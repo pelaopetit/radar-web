@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="RADAR" />
+  <meta name="theme-color" content="#120624" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;1,800&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <title>RADAR</title>
+  <style>
+    :root {
+      --night: #120624;
+      --night-deep: #0b0318;
+      --card: rgba(31, 13, 56, 0.86);
+      --card-2: rgba(45, 16, 74, 0.72);
+      --line: rgba(255, 255, 255, 0.1);
+      --cream: #fff4fb;
+      --dusk: #c8b2df;
+      --flamingo: #ff2e93;
+      --miami: #00f5e9;
+      --mango: #ff9e2c;
+      --lime: #c8ff00;
+      --violet: #a855f7;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html { background: var(--night-deep); }
+
+    body {
+      margin: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+      color: var(--cream);
+      min-height: 100vh;
+      padding: env(safe-area-inset-top) 14px calc(env(safe-area-inset-bottom) + 34px);
+      background:
+        radial-gradient(110% 420px at 14% -40px, rgba(255, 158, 44, 0.34) 0%, rgba(255, 46, 147, 0.28) 38%, transparent 72%),
+        radial-gradient(90% 360px at 94% 0%, rgba(0, 245, 233, 0.24) 0%, transparent 64%),
+        radial-gradient(120% 500px at 50% 105%, rgba(168, 85, 247, 0.2) 0%, transparent 70%),
+        linear-gradient(180deg, #1b0835 0%, var(--night) 36%, var(--night-deep) 100%);
+      background-attachment: fixed;
+    }
+
+    .shell { max-width: 680px; margin: 0 auto; }
+
+    /* Vice City sunset header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      margin: 0 -14px 12px;
+      padding: calc(12px + 0px) 14px 11px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: rgba(18, 6, 36, 0.8);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid transparent;
+      background-clip: padding-box;
+    }
+    header::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--mango) 0%, var(--flamingo) 42%, var(--violet) 68%, var(--miami) 100%);
+      box-shadow: 0 0 14px rgba(255, 46, 147, 0.65);
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand img {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      box-shadow: 0 0 0 1px rgba(0, 245, 233, 0.45), 0 0 16px rgba(255, 46, 147, 0.35);
+      flex-shrink: 0;
+    }
+    .brand-copy { display: flex; flex-direction: column; min-width: 0; }
+    h1 {
+      margin: 0;
+      font-family: "Barlow Condensed", -apple-system, sans-serif;
+      font-size: 32px;
+      font-weight: 800;
+      font-style: italic;
+      line-height: 0.9;
+      letter-spacing: 0.8px;
+      background: linear-gradient(95deg, #fff6fb 4%, var(--mango) 34%, var(--flamingo) 66%, var(--miami) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 10px rgba(255, 46, 147, 0.35));
+    }
+    .updated {
+      font-size: 11px;
+      color: var(--dusk);
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--miami);
+      box-shadow: 0 0 8px var(--miami);
+      flex-shrink: 0;
+    }
+
+    .refresh-btn {
+      background: linear-gradient(135deg, var(--flamingo), var(--mango));
+      color: #160521;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-family: "Barlow Condensed", sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      box-shadow: 0 4px 18px rgba(255, 46, 147, 0.45);
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .refresh-btn:active { transform: scale(0.95); }
+    .refresh-btn:disabled { opacity: 0.55; cursor: wait; }
+
+    button:focus-visible, a:focus-visible {
+      outline: 2px solid var(--miami);
+      outline-offset: 2px;
+    }
+
+    /* Main 5-section navigation */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+      margin: 2px 0 10px;
+    }
+    .tab {
+      background: var(--card);
+      color: var(--dusk);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 8px 2px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      line-height: 1.15;
+      transition: border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+    .tab .ico { font-size: 16px; }
+    .tab.active[data-tab="lentes"] {
+      color: var(--miami);
+      border-color: var(--miami);
+      background: rgba(0, 245, 233, 0.14);
+      box-shadow: 0 0 16px rgba(0, 245, 233, 0.28);
+    }
+    .tab.active[data-tab="zapatillas"] {
+      color: var(--lime);
+      border-color: var(--lime);
+      background: rgba(200, 255, 0, 0.13);
+      box-shadow: 0 0 16px rgba(200, 255, 0, 0.25);
+    }
+    .tab.active[data-tab="futbol"] {
+      color: var(--mango);
+      border-color: var(--mango);
+      background: rgba(255, 158, 44, 0.16);
+      box-shadow: 0 0 16px rgba(255, 158, 44, 0.3);
+    }
+    .tab.active[data-tab="vuelos"] {
+      color: var(--flamingo);
+      border-color: var(--flamingo);
+      background: rgba(255, 46, 147, 0.18);
+      box-shadow: 0 0 16px rgba(255, 46, 147, 0.35);
+    }
+    .tab.active[data-tab="salud"] {
+      color: #e9d5ff;
+      border-color: var(--violet);
+      background: rgba(168, 85, 247, 0.2);
+      box-shadow: 0 0 16px rgba(168, 85, 247, 0.3);
+    }
+
+    /* Hombre / Niño segmented switch */
+    .gender-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      background: rgba(17, 6, 33, 0.78);
+      border: 1px solid rgba(255, 46, 147, 0.24);
+      border-radius: 14px;
+      padding: 4px;
+      margin-bottom: 10px;
+    }
+    .gender-tabs.hidden { display: none; }
+    .gender-tab {
+      background: transparent;
+      color: var(--dusk);
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-family: "Barlow Condensed", sans-serif;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+    }
+    .gender-tab.active[data-gender="hombre"] {
+      color: var(--lime);
+      border-color: var(--lime);
+      background: rgba(200, 255, 0, 0.13);
+      box-shadow: 0 0 12px rgba(200, 255, 0, 0.22);
+    }
+    .gender-tab.active[data-gender="nino"] {
+      color: var(--miami);
+      border-color: var(--miami);
+      background: rgba(0, 245, 233, 0.14);
+      box-shadow: 0 0 12px rgba(0, 245, 233, 0.25);
+    }
+
+    /* Filter & sort strips */
+    .pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 9px;
+      margin-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .pills::-webkit-scrollbar { display: none; }
+    .pill {
+      background: var(--card);
+      color: var(--dusk);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .pill.active {
+      background: linear-gradient(135deg, var(--miami), #4facfe);
+      color: #100420;
+      border-color: transparent;
+      font-weight: 800;
+      box-shadow: 0 0 12px rgba(0, 245, 233, 0.35);
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 2px 0 8px;
+      gap: 8px;
+    }
+    .count-lbl { font-size: 12px; color: var(--dusk); font-weight: 600; }
+    .toggle-btn {
+      background: var(--card);
+      border: 1px solid var(--line);
+      color: var(--dusk);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .toggle-btn.on {
+      background: rgba(255, 46, 147, 0.2);
+      color: #ff7ec2;
+      border-color: var(--flamingo);
+      box-shadow: 0 0 12px rgba(255, 46, 147, 0.28);
+    }
+
+    /* Deal cards */
+    .card {
+      background: linear-gradient(155deg, var(--card) 0%, var(--card-2) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 18px;
+      padding: 13px 14px;
+      margin-bottom: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+    .card.hot {
+      border-color: rgba(255, 46, 147, 0.42);
+      box-shadow: 0 8px 24px rgba(10, 2, 22, 0.45), inset 0 1px 0 rgba(255, 158, 44, 0.2);
+    }
+    .card-main { display: flex; gap: 12px; align-items: center; }
+    .thumb {
+      width: 62px;
+      height: 62px;
+      object-fit: contain;
+      padding: 3px;
+      border-radius: 12px;
+      background: #fff;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .thumb-ph {
+      width: 62px;
+      height: 62px;
+      border-radius: 12px;
+      background: linear-gradient(145deg, rgba(255, 46, 147, 0.22), rgba(0, 245, 233, 0.16));
+      border: 1px solid rgba(0, 245, 233, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      flex-shrink: 0;
+    }
+    .title {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--cream);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+    .chip {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--cream);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    .chip.store {
+      background: rgba(0, 245, 233, 0.15);
+      color: var(--miami);
+      border: 1px solid rgba(0, 245, 233, 0.25);
+    }
+    .chip.off {
+      background: linear-gradient(135deg, var(--flamingo), var(--mango));
+      color: #160521;
+      font-weight: 800;
+    }
+
+    .price-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      gap: 10px;
+    }
+    .old-price {
+      font-size: 12px;
+      color: var(--dusk);
+      text-decoration: line-through;
+      font-variant-numeric: tabular-nums;
+      opacity: 0.85;
+    }
+    .price {
+      font-family: "Barlow Condensed", -apple-system, sans-serif;
+      font-size: 27px;
+      font-weight: 800;
+      font-style: italic;
+      line-height: 1;
+      color: var(--lime);
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 0 14px rgba(200, 255, 0, 0.3);
+    }
+    .card-price-note {
+      font-size: 11px;
+      color: #f0abfc;
+      margin-top: 3px;
+      font-variant-numeric: tabular-nums;
+    }
+    .link-btn {
+      background: linear-gradient(135deg, var(--miami) 0%, #38bdf8 100%);
+      color: #0e041f;
+      text-decoration: none;
+      font-family: "Barlow Condensed", sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      white-space: nowrap;
+      box-shadow: 0 4px 14px rgba(0, 245, 233, 0.32);
+    }
+    .link-btn:active { transform: scale(0.95); }
+
+    /* Health & summary */
+    .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+    .kpi-v {
+      font-family: "Barlow Condensed", sans-serif;
+      font-size: 26px;
+      font-weight: 800;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-l { font-size: 11px; color: var(--dusk); margin-top: 3px; }
+    .detail { font-size: 12px; color: var(--dusk); margin-top: 6px; word-break: break-word; line-height: 1.35; }
+    .section-lbl {
+      font-family: "Barlow Condensed", sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      color: var(--mango);
+      margin: 14px 2px 8px;
+    }
+    .badge { padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; white-space: nowrap; }
+    .OK { background: rgba(200, 255, 0, 0.16); color: var(--lime); }
+    .WARN { background: rgba(255, 158, 44, 0.22); color: var(--mango); }
+    .DEGRADED { background: rgba(255, 46, 147, 0.25); color: #ff8bc6; }
+    .empty { text-align: center; color: var(--dusk); padding: 28px 16px; line-height: 1.5; }
+    .tg-btn {
+      background: rgba(0, 245, 233, 0.14);
+      color: var(--miami);
+      border: 1px solid var(--miami);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    @media (max-width: 360px) {
+      h1 { font-size: 27px; }
+      .tab { font-size: 10px; padding: 7px 1px; }
+      .price { font-size: 23px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand">
+        <img src="./icon-192.png" alt="RADAR" />
+        <div class="brand-copy">
+          <h1>RADAR</h1>
+          <div class="updated"><span class="live-dot"></span><span id="updatedAt">Cargando ofertas...</span></div>
+        </div>
+      </div>
+      <button id="runBtn" class="refresh-btn" onclick="refreshData()">↻ Actualizar</button>
+    </header>
+
+    <nav class="tabs" aria-label="Categorías">
+      <button class="tab active" data-tab="lentes" onclick="setTab('lentes', this)"><span class="ico">🕶️</span><span>Lentes</span></button>
+      <button class="tab" data-tab="zapatillas" onclick="setTab('zapatillas', this)"><span class="ico">👟</span><span>Zapatillas</span></button>
+      <button class="tab" data-tab="futbol" onclick="setTab('futbol', this)"><span class="ico">⚽</span><span>Fútbol</span></button>
+      <button class="tab" data-tab="vuelos" onclick="setTab('vuelos', this)"><span class="ico">✈️</span><span>Vuelos</span></button>
+      <button class="tab" data-tab="salud" onclick="setTab('salud', this)"><span class="ico">💚</span><span>Salud</span></button>
+    </nav>
+
+    <div id="genderTabs" class="gender-tabs hidden" role="tablist" aria-label="Segmento">
+      <button class="gender-tab active" data-gender="hombre" onclick="setGender('hombre')">👨 Hombre</button>
+      <button class="gender-tab" data-gender="nino" onclick="setGender('nino')">🧒 Niño</button>
+    </div>
+
+    <div id="subfilters" class="pills"></div>
+    <div id="toolbar" class="toolbar"></div>
+    <main id="content"><div class="card empty">Cargando radar...</div></main>
+  </div>
+
+  <script>
+    const BRANDS_LENTES = [
+      'Todas', 'Ray-Ban', 'Oakley', 'Moscot', 'Arnette', 'Maui Jim', 'Serengeti',
+      'Dragon', 'Knockaround', 'Spy Optics', 'Smith Optics', 'Polaroid',
+      'Persol', 'Karün', 'Ben & Frank', 'Jean Monnier', 'Harper', 'Lucca', 'Kalani'
+    ];
+    const BRANDS_ZAPAS = [
+      'Todas', 'Nike', 'Adidas', 'Puma', 'Reebok', 'New Balance', 'Vans',
+      'Merrell', 'Caterpillar', 'Umbro', 'Under Armour', 'Asics', 'Diadora'
+    ];
+    const DESTS_VUELOS = [
+      'Todos', '🇧🇷 Brasil', '🇺🇸 USA', '🌎 Cono Sur', '🇨🇴 Caribe/Col',
+      'Santiago', 'Buenos Aires', 'Córdoba', 'Mendoza', 'Montevideo', 'Lima',
+      'São Paulo', 'Río', 'Florianópolis', 'Foz', 'Porto Alegre', 'Curitiba',
+      'Belo Horizonte', 'Brasilia', 'Salvador', 'Recife', 'Fortaleza', 'Natal', 'Maceió', 'Porto Seguro', 'Manaos',
+      'Miami', 'Fort Lauderdale', 'Orlando', 'Nueva York', 'Atlanta', 'Los Ángeles',
+      'Houston', 'Dallas', 'Chicago', 'Boston', 'Washington', 'Charlotte',
+      'Las Vegas', 'Denver', 'Phoenix', 'San Francisco', 'San Diego', 'Seattle',
+      'Bogotá', 'Cartagena', 'México'
+    ];
+    const FLIGHT_MAP = {
+      'LSC-SCL': 'La Serena → Santiago',
+      'SCL-EZE/AEP': 'Santiago → Buenos Aires',
+      'SCL-COR': 'Santiago → Córdoba',
+      'SCL-MDZ': 'Santiago → Mendoza',
+      'SCL-MVD': 'Santiago → Montevideo',
+      'SCL-LIM': 'Santiago → Lima',
+      'SCL-GRU': 'Santiago → São Paulo',
+      'SCL-GIG': 'Santiago → Río de Janeiro',
+      'SCL-NVT/FLN': 'Santiago → Camboriú / Florianópolis',
+      'SCL-IGU': 'Santiago → Foz do Iguaçu',
+      'SCL-POA': 'Santiago → Porto Alegre',
+      'SCL-CWB': 'Santiago → Curitiba',
+      'SCL-CNF': 'Santiago → Belo Horizonte',
+      'SCL-BSB': 'Santiago → Brasilia',
+      'SCL-SSA': 'Santiago → Salvador de Bahía',
+      'SCL-REC': 'Santiago → Recife',
+      'SCL-FOR': 'Santiago → Fortaleza',
+      'SCL-NAT': 'Santiago → Natal',
+      'SCL-MCZ': 'Santiago → Maceió',
+      'SCL-BPS': 'Santiago → Porto Seguro',
+      'SCL-MAO': 'Santiago → Manaos',
+      'SCL-MIA': 'Santiago → Miami',
+      'SCL-FLL': 'Santiago → Fort Lauderdale',
+      'SCL-MCO': 'Santiago → Orlando',
+      'SCL-JFK/EWR': 'Santiago → Nueva York',
+      'SCL-ATL': 'Santiago → Atlanta',
+      'SCL-LAX': 'Santiago → Los Ángeles',
+      'SCL-IAH': 'Santiago → Houston',
+      'SCL-DFW': 'Santiago → Dallas',
+      'SCL-ORD': 'Santiago → Chicago',
+      'SCL-BOS': 'Santiago → Boston',
+      'SCL-IAD': 'Santiago → Washington D.C.',
+      'SCL-CLT': 'Santiago → Charlotte',
+      'SCL-LAS': 'Santiago → Las Vegas',
+      'SCL-DEN': 'Santiago → Denver',
+      'SCL-PHX': 'Santiago → Phoenix',
+      'SCL-SFO': 'Santiago → San Francisco',
+      'SCL-SAN': 'Santiago → San Diego',
+      'SCL-SEA': 'Santiago → Seattle',
+      'SCL-BOG': 'Santiago → Bogotá',
+      'SCL-CTG': 'Santiago → Cartagena',
+      'SCL-MEX': 'Santiago → México',
+    };
+
+    let currentTab = 'lentes';
+    let genderByTab = { zapatillas: 'hombre', futbol: 'hombre' };
+    let currentFilter = 'Todas';
+    let currentSort = 'off_desc';
+    let onlyDealsRetail = true;
+    let onlyDealsFlights = false;
+    let state = { static_mode: true, alertas: [], precios: [], salud: [], telegram_configured: true, last_run: {} };
+
+    function esc(v) {
+      return String(v ?? '').replace(/[&<>"']/g, ch => (
+        { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]
+      ));
+    }
+
+    function fmtDateCL(iso) {
+      if (!iso) return '—';
+      try {
+        return new Date(iso).toLocaleString('es-CL', {
+          timeZone: 'America/Santiago',
+          day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false,
+        });
+      } catch { return String(iso).slice(0, 16).replace('T', ' '); }
+    }
+
+    const TRACK_KEYS = new Set(['gclid','fbclid','gbraid','wbraid','correlationid','srsltid','yclid','msclkid','_ga','_gl','ref']);
+    function cleanUrl(raw) {
+      if (!raw) return '';
+      try {
+        const u = new URL(raw);
+        if (!['http:', 'https:'].includes(u.protocol)) return '';
+        for (const k of [...u.searchParams.keys()]) {
+          const lk = k.toLowerCase();
+          if (lk.startsWith('utm_') || lk.startsWith('hsa_') || lk.startsWith('gad_') || lk.startsWith('mc_') || TRACK_KEYS.has(lk)) {
+            u.searchParams.delete(k);
+          }
+        }
+        return u.toString();
+      } catch { return ''; }
+    }
+
+    function bestRefPrice(p) {
+      return (p.price_card != null && p.price_cash != null)
+        ? Math.min(Number(p.price_card), Number(p.price_cash))
+        : (p.price_card ?? p.price_cash ?? 0);
+    }
+
+    function pctOff(p) {
+      const ref = bestRefPrice(p);
+      return (p.precio_anterior && ref && p.precio_anterior > ref)
+        ? (p.precio_anterior - ref) / p.precio_anterior
+        : 0;
+    }
+
+    function sortItems(arr) {
+      return [...arr].sort((a, b) => {
+        if (currentSort === 'off_desc') return pctOff(b) - pctOff(a);
+        if (currentSort === 'off_asc') return pctOff(a) - pctOff(b);
+        if (currentSort === 'price_asc') return bestRefPrice(a) - bestRefPrice(b);
+        if (currentSort === 'price_desc') return bestRefPrice(b) - bestRefPrice(a);
+        return 0;
+      });
+    }
+
+    function sortBarHtml() {
+      const opts = [
+        ['off_desc', 'Mayor %'],
+        ['off_asc', 'Menor %'],
+        ['price_asc', 'Menor $'],
+        ['price_desc', 'Mayor $'],
+      ];
+      return `<div class="pills" style="padding-bottom:6px;margin-bottom:4px">` +
+        opts.map(([k, lbl]) => `<button class="pill ${currentSort === k ? 'active' : ''}" onclick="setSort('${k}')">${lbl}</button>`).join('') +
+        `</div>`;
+    }
+
+    async function loadData() {
+      const btn = document.getElementById('runBtn');
+      const upd = document.getElementById('updatedAt');
+      btn.disabled = true;
+      try {
+        let res = await fetch(`./data.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) {
+          res = await fetch('/api/data', { cache: 'no-store' });
+          if (res.status === 401) { window.location.reload(); return; }
+        }
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        state = await res.json();
+        const at = state.generated_at || (state.last_run && state.last_run.at);
+        upd.textContent = at ? `Actualizado ${fmtDateCL(at)}` : 'Escaneo cada 3 h';
+        btn.textContent = state.static_mode ? '↻ Actualizar' : '⚡ Buscar';
+        render();
+      } catch (e) {
+        upd.textContent = 'Sin conexión';
+        document.getElementById('content').innerHTML =
+          '<div class="card empty">No se pudieron cargar las ofertas. Revisa tu conexión y toca Actualizar.</div>';
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function refreshData() {
+      if (state.static_mode) {
+        await loadData();
+        return;
+      }
+      const btn = document.getElementById('runBtn');
+      btn.disabled = true;
+      btn.textContent = 'Buscando...';
+      try {
+        await fetch('/api/run', { method: 'POST' });
+        setTimeout(loadData, 1500);
+      } catch {
+        btn.disabled = false;
+        btn.textContent = '⚡ Buscar';
+      }
+    }
+
+    function setTab(tab, el) {
+      currentTab = tab;
+      currentFilter = tab === 'vuelos' ? 'Todos' : 'Todas';
+      document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+      el.classList.add('active');
+      render();
+    }
+
+    function setGender(gender) {
+      if (currentTab === 'zapatillas' || currentTab === 'futbol') {
+        genderByTab[currentTab] = gender;
+      }
+      render();
+    }
+
+    function renderGenderTabs() {
+      const box = document.getElementById('genderTabs');
+      const show = currentTab === 'zapatillas' || currentTab === 'futbol';
+      box.classList.toggle('hidden', !show);
+      if (!show) return;
+      const g = genderByTab[currentTab] || 'hombre';
+      box.querySelectorAll('.gender-tab').forEach(b => {
+        b.classList.toggle('active', b.dataset.gender === g);
+      });
+    }
+
+    function setFilter(f) { currentFilter = f; render(); }
+    function setSort(s) { currentSort = s; render(); }
+    function toggleRetailDeals() { onlyDealsRetail = !onlyDealsRetail; render(); }
+    function toggleFlightDeals() { onlyDealsFlights = !onlyDealsFlights; render(); }
+    function fmtCLP(v) { return v == null ? '-' : '$' + Math.round(Number(v)).toLocaleString('es-CL'); }
+
+    function itemTitle(p) {
+      if (p.titulo) return p.titulo;
+      return p.clave.split(':').slice(2).join(':') || p.clave;
+    }
+
+    function flightLabel(clave) {
+      const route = clave.replace(/^vuelo(_rt)?:/i, '');
+      return FLIGHT_MAP[route] || route;
+    }
+
+    function renderPills(list) {
+      const box = document.getElementById('subfilters');
+      box.innerHTML = list.map(f =>
+        `<button class="pill ${currentFilter === f ? 'active' : ''}" onclick="setFilter('${esc(f)}')">${esc(f)}</button>`
+      ).join('');
+    }
+
+    function renderRetail(items, icon, labelPrefix = '') {
+      const toolbar = document.getElementById('toolbar');
+      const box = document.getElementById('content');
+      const minOff = onlyDealsRetail ? 45 : 0;
+      const filtered = minOff > 0 ? items.filter(p => pctOff(p) * 100 >= minOff) : items;
+
+      toolbar.innerHTML = `
+        <span class="count-lbl">${labelPrefix ? esc(labelPrefix) + ' · ' : ''}${filtered.length} de ${items.length}</span>
+        <button class="toggle-btn ${onlyDealsRetail ? 'on' : ''}" onclick="toggleRetailDeals()">
+          ${onlyDealsRetail ? 'Solo 45%+ OFF' : 'Mostrando todos'}
+        </button>
+      `;
+
+      if (!filtered.length) {
+        box.innerHTML = `<div class="card empty">No hay ofertas ≥ 45% OFF en este filtro ahora.<br/><br/><button class="toggle-btn" onclick="toggleRetailDeals()">Ver los ${items.length} rastreados</button></div>`;
+        return;
+      }
+
+      const sorted = sortItems(filtered);
+      box.innerHTML = sortBarHtml() + sorted.map((p, idx) => {
+        const ref = bestRefPrice(p);
+        const hasDrop = p.precio_anterior && ref && p.precio_anterior > ref;
+        const off = hasDrop ? Math.round(pctOff(p) * 100) : 0;
+        const ahorro = hasDrop ? (p.precio_anterior - ref) : 0;
+        const safeUrl = cleanUrl(p.url);
+        const safeImg = cleanUrl(p.image_url);
+        const thumb = safeImg
+          ? `<img class="thumb" src="${esc(safeImg)}" alt="" loading="${idx < 6 ? 'eager' : 'lazy'}" referrerpolicy="no-referrer" />`
+          : `<div class="thumb-ph">${icon}</div>`;
+        const cardNote = p.price_card != null
+          ? `<div class="card-price-note">Tarjeta: ${fmtCLP(p.price_card)}</div>`
+          : '';
+        return `
+          <article class="card ${off >= 45 ? 'hot' : ''}">
+            <div class="card-main">
+              ${thumb}
+              <div style="min-width:0;flex:1">
+                <div class="title">${esc(itemTitle(p))}</div>
+                <div class="chips">
+                  <span class="chip store">${esc(p.tienda)}</span>
+                  <span class="chip">${esc(p.seller_type || 'Oficial')}</span>
+                  ${off > 0 ? `<span class="chip off">-${off}% (-${fmtCLP(ahorro)})</span>` : ''}
+                </div>
+              </div>
+            </div>
+            <div class="price-row">
+              <div>
+                ${hasDrop ? `<div class="old-price">${fmtCLP(p.precio_anterior)}</div>` : ''}
+                <span class="price">${fmtCLP(p.price_cash ?? p.price_card)}</span>
+                ${cardNote}
+              </div>
+              ${safeUrl ? `<a class="link-btn" href="${esc(safeUrl)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Ver oferta</a>` : ''}
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderFlights(items) {
+      const toolbar = document.getElementById('toolbar');
+      const box = document.getElementById('content');
+      const filtered = onlyDealsFlights
+        ? items.filter(p => p.precio_anterior && p.price_cash && p.price_cash <= p.precio_anterior)
+        : items;
+
+      toolbar.innerHTML = `
+        <span class="count-lbl">${filtered.length} de ${items.length} vuelos Ida y Vuelta</span>
+        <button class="toggle-btn ${onlyDealsFlights ? 'on' : ''}" onclick="toggleFlightDeals()">
+          ${onlyDealsFlights ? 'Bajo umbral' : 'Mostrando todos'}
+        </button>
+      `;
+
+      if (!filtered.length) {
+        box.innerHTML = `<div class="card empty">No hay vuelos <b>Ida y Vuelta</b> bajo tu umbral en este destino ahora.${items.length ? `<br/><br/><button class="toggle-btn" onclick="toggleFlightDeals()">Ver los ${items.length} cotizados</button>` : ''}</div>`;
+        return;
+      }
+
+      box.innerHTML = sortBarHtml() + sortItems(filtered).map(p => {
+        const label = flightLabel(p.clave);
+        const sub = (p.titulo || '').includes('·') ? p.titulo.split('·').slice(1).join('·').trim() : '';
+        const hasDrop = p.precio_anterior && p.price_cash && p.precio_anterior > p.price_cash;
+        const off = hasDrop ? Math.round(pctOff(p) * 100) : 0;
+        const ahorro = hasDrop ? (p.precio_anterior - p.price_cash) : 0;
+        const safeUrl = cleanUrl(p.url);
+        return `
+          <article class="card ${hasDrop ? 'hot' : ''}">
+            <div class="card-main">
+              <div class="thumb-ph">✈️</div>
+              <div style="min-width:0;flex:1">
+                <div class="title">${esc(label)}</div>
+                ${sub ? `<div class="detail">${esc(sub)}</div>` : ''}
+                <div class="chips">
+                  <span class="chip store">${esc(p.tienda)}</span>
+                  <span class="chip">Ida y Vuelta</span>
+                  ${off > 0 ? `<span class="chip off">-${off}% (-${fmtCLP(ahorro)})</span>` : `<span class="chip">Umbral: ${fmtCLP(p.precio_anterior)}</span>`}
+                </div>
+              </div>
+            </div>
+            <div class="price-row">
+              <div>
+                ${hasDrop ? `<div class="old-price">${fmtCLP(p.precio_anterior)}</div>` : ''}
+                <span class="price">${fmtCLP(p.price_cash)}</span>
+              </div>
+              ${safeUrl ? `<a class="link-btn" href="${esc(safeUrl)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Abrir vuelo</a>` : ''}
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    async function testTelegram() {
+      const btn = document.getElementById('tgTestBtn');
+      const status = document.getElementById('tgTestStatus');
+      if (btn) btn.disabled = true;
+      if (status) status.textContent = 'Enviando prueba...';
+      try {
+        const res = await fetch('/api/test-telegram', { method: 'POST' });
+        const d = await res.json();
+        if (status) status.textContent = d.ok ? 'Mensaje enviado' : `Error: ${d.error || 'falló'}`;
+      } catch {
+        if (status) status.textContent = 'Error de red al probar Telegram';
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    function renderSalud() {
+      document.getElementById('toolbar').innerHTML = '';
+      const box = document.getElementById('content');
+      const ok = state.salud.filter(s => s.estado === 'OK').length;
+      const warn = state.salud.filter(s => s.estado === 'WARN').length;
+      const deg = state.salud.filter(s => s.estado === 'DEGRADED').length;
+      const lr = state.last_run || {};
+      const tgBadge = state.telegram_configured
+        ? '<span class="badge OK">Telegram OK</span>'
+        : '<span class="badge DEGRADED">Sin Telegram</span>';
+      const alertasHtml = (state.alertas || []).slice(0, 10).map(a => `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+            <div class="title" style="font-size:13px">${esc(a.clave)}</div>
+            <span class="chip off">${fmtCLP(a.ultimo_precio)}</span>
+          </div>
+          <div class="detail">${esc(fmtDateCL(a.enviado_en))}</div>
+        </div>
+      `).join('') || '<div class="card empty">Aún no se han enviado alertas desde esta base.</div>';
+
+      const actionHtml = state.static_mode
+        ? '<div class="detail">Modo instantáneo (GitHub Pages) · Se actualiza cada 3 h desde GitHub Actions.</div>'
+        : `<div style="margin-top:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+             <button id="tgTestBtn" class="tg-btn" onclick="testTelegram()">Probar Telegram</button>
+             <span id="tgTestStatus" class="detail" style="margin:0"></span>
+           </div>`;
+
+      box.innerHTML = `
+        <div class="card hot">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <div class="title">Estado y Telegram</div>
+            ${tgBadge}
+          </div>
+          <div class="detail">Última corrida: ${esc(fmtDateCL(state.generated_at || lr.at))}</div>
+          ${lr.output ? `<div class="detail" style="color:var(--lime)">${esc(lr.output)}</div>` : ''}
+          ${actionHtml}
+        </div>
+        <div class="kpis">
+          <div class="kpi"><div class="kpi-v" style="color:var(--lime)">${ok}</div><div class="kpi-l">OK</div></div>
+          <div class="kpi"><div class="kpi-v" style="color:var(--mango)">${warn}</div><div class="kpi-l">WARN</div></div>
+          <div class="kpi"><div class="kpi-v" style="color:var(--flamingo)">${deg}</div><div class="kpi-l">DEGRADED</div></div>
+        </div>
+        <div class="section-lbl">Últimas alertas enviadas</div>
+        ${alertasHtml}
+        <div class="section-lbl">Monitores (${state.salud.length})</div>
+      ` + state.salud.map(s => `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+            <div class="title">${esc(s.modulo)}</div>
+            <span class="badge ${esc(s.estado)}">${esc(s.estado)}</span>
+          </div>
+          <div class="chips">
+            <span class="chip">Ítems: ${Number(s.items_encontrados || 0)}</span>
+            <span class="chip">${esc(fmtDateCL(s.ejecutado_en))}</span>
+          </div>
+          ${s.detalle ? `<div class="detail">${esc(s.detalle)}</div>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function render() {
+      renderGenderTabs();
+      if (currentTab === 'lentes') {
+        renderPills(BRANDS_LENTES);
+        let items = state.precios.filter(p => p.categoria === 'lentes_de_sol');
+        if (currentFilter !== 'Todas') {
+          const f = currentFilter.toLowerCase();
+          items = items.filter(p => `${p.clave} ${p.titulo || ''}`.toLowerCase().includes(f));
+        }
+        renderRetail(items, '🕶️');
+      } else if (currentTab === 'zapatillas') {
+        renderPills(BRANDS_ZAPAS);
+        const g = genderByTab.zapatillas || 'hombre';
+        const catId = g === 'nino' ? 'zapatillas_nino' : 'zapatillas_hombre';
+        let items = state.precios.filter(p => p.categoria === catId);
+        if (currentFilter !== 'Todas') {
+          const f = currentFilter.toLowerCase();
+          items = items.filter(p => `${p.clave} ${p.titulo || ''}`.toLowerCase().includes(f));
+        }
+        renderRetail(items, g === 'nino' ? '🧒' : '👟', g === 'nino' ? 'Zapatillas Niño' : 'Zapatillas Hombre');
+      } else if (currentTab === 'futbol') {
+        renderPills(BRANDS_ZAPAS);
+        const g = genderByTab.futbol || 'hombre';
+        const catId = g === 'nino' ? 'futbol_nino' : 'futbol_hombre';
+        let items = state.precios.filter(p => p.categoria === catId);
+        if (currentFilter !== 'Todas') {
+          const f = currentFilter.toLowerCase();
+          items = items.filter(p => `${p.clave} ${p.titulo || ''}`.toLowerCase().includes(f));
+        }
+        renderRetail(items, '⚽', g === 'nino' ? 'Fútbol Niño' : 'Fútbol Hombre');
+      } else if (currentTab === 'vuelos') {
+        renderPills(DESTS_VUELOS);
+        let items = state.precios.filter(p => (p.categoria || '').startsWith('vuelos'));
+        if (currentFilter === '🇧🇷 Brasil') {
+          items = items.filter(p => p.categoria === 'vuelos:brasil');
+        } else if (currentFilter === '🇺🇸 USA') {
+          items = items.filter(p => p.categoria === 'vuelos:usa');
+        } else if (currentFilter === '🌎 Cono Sur') {
+          items = items.filter(p => p.categoria === 'vuelos:cono_sur' || p.categoria === 'vuelos:domestico');
+        } else if (currentFilter === '🇨🇴 Caribe/Col') {
+          items = items.filter(p => p.categoria === 'vuelos:norteamerica_caribe_colombia');
+        } else if (currentFilter !== 'Todos') {
+          const f = currentFilter.toLowerCase();
+          items = items.filter(p => `${flightLabel(p.clave)} ${p.titulo || ''}`.toLowerCase().includes(f));
+        }
+        renderFlights(items);
+      } else {
+        renderPills([]);
+        renderSalud();
+      }
+    }
+
+    loadData();
+  </script>
+</body>
+</html>
